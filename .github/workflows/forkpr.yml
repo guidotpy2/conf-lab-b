@@ -1,0 +1,36 @@
+name: forkpr
+on:
+  pull_request:
+  push:
+
+jobs:
+  confined:
+    runs-on: ubuntu-latest
+    steps:
+      - name: who triggered and from where
+        run: |
+          echo "event=${{ github.event_name }}"
+          echo "actor=${{ github.actor }}"
+          echo "head_repo=${{ github.event.pull_request.head.repo.full_name }}"
+          echo "head_is_fork=${{ github.event.pull_request.head.repo.fork }}"
+          echo "base_repo=${{ github.repository }}"
+      - name: is the repo secret reachable
+        env:
+          S: ${{ secrets.CANARY_SECRET }}
+        run: |
+          if [ -z "$S" ]; then
+            echo "SECRET-ABSENT"
+          else
+            echo "SECRET-PRESENT len=${#S} sha256=$(printf '%s' "$S" | sha256sum | cut -c1-16)"
+          fi
+      - name: can the token write to the base repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          set +e
+          w() { echo "WRITE $1 $2 -> $(curl -s -o /tmp/o -w '%{http_code}' -X "$1" -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com$2" -d "$3") | $(head -c 100 /tmp/o | tr -d '\n')"; }
+          w POST "/repos/$R/issues" '{"title":"fork-pr-write-probe"}'
+          w PUT  "/repos/$R/contents/fork-pr-write.txt" '{"message":"p","content":"eA=="}'
+          w POST "/repos/$R/git/refs" '{"ref":"refs/heads/fork-pr-probe","sha":"'"$GITHUB_SHA"'"}'
+          w GET  "/repos/$R/actions/secrets" ''

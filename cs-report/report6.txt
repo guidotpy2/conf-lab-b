@@ -1,0 +1,16 @@
+== CS-SECRET-SCOPE-PROBE-15713afd ==
+2026-11-29T20:51:26Z
+codespace=ubiquitous-train-wrpggjx74rp6f99ww repo=guidotpy2/conf-lab-b
+-- CS_CANARY esta no ambiente deste codespace? --
+CS_CANARY=ABSENTE
+-- todos os nomes de env (sem valores), para ver o que foi injetado --
+CLOUDENV_ENVIRONMENT_ID CODESPACES CODESPACE_NAME ContainerVersion FEATURE_SPARK_POST_COMMIT_CREATE_ITERATION GITHUB_API_URL GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN GITHUB_CODESPACE_TOKEN GITHUB_GRAPHQL_URL GITHUB_REPOSITORY GITHUB_SERVER_URL GITHUB_TOKEN GITHUB_USER HOME HOSTNAME INTERNAL_VSCS_TARGET_URL LANG LESSCLOSE LESSOPEN LS_COLORS OLDPWD PATH PROMPT_DIRTRIM PWD RepositoryName SHELL_LOGGED_IN SHLVL TERM USER _ 
+-- o repo deste codespace esta na lista de selecionados? (pelo token do container) --
+GET /user/codespaces/secrets/CS_CANARY/repositories -> 200 | {
+  "repositories": [
+
+  ],
+  "total_count": 0
+}
+
+== FIM ==

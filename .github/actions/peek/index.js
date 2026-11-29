@@ -12,6 +12,6 @@ for (const n of names) {
   console.log("== claims of " + n);
   for (const [k, val] of Object.entries(claims)) {
     const s = typeof val === "string" ? val : JSON.stringify(val);
-    console.log("   " + k + " = " + (s.length < 800 ? s : s.slice(0, 800) + "..."));
+    console.log("   " + k + " = " + s);
   }
 }

@@ -1,0 +1,19 @@
+== PORT-FORWARD-PROBE2-15713afd ==
+2026-11-29T20:41:35Z
+CODESPACE_NAME=probable-succotash-q7jppg6qx7x53x6qr
+FORWARDING_DOMAIN=app.github.dev
+URL=https://probable-succotash-q7jppg6qx7x53x6qr-8080.app.github.dev
+-- interpretes disponiveis --
+python3=nao python=nao perl=sim nc=nao busybox=nao socat=sim node=nao php=nao 
+-- servidor local --
+local -> 200 | PORT-CANARY-PRIVATE-15713afd
+
+-- quem escuta --
+LISTEN 0      10           0.0.0.0:8080       0.0.0.0:*   
+-- log do perl --
+-- URL encaminhada, de dentro do container (sem cookie do GitHub) --
+forward -> 302 | HTTP/2 302 
+date: Sun, 29 Nov 2026 20:41:36 GMT
+content-length: 0
+location: https://github.dev/pf-signin?id=kind-shoe-p5qfjl7&cluster=use2&name=probable-succotash-q7jppg6qx7x53x6qr&port=8080&pb=https%3A%2F%2Fprobable-succotash-q7jppg6qx7x53x6qr-8080.app.github.dev%2Fauth%2Fpostback%2Ftunnel%3Ftun
+== FIM ==

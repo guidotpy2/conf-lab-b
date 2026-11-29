@@ -1,0 +1,17 @@
+== CODESPACE-CROSS-OBJECT-PROBE-15713afd ==
+2026-11-29T20:37:34Z
+este container: codespace=didactic-halibut-wrpggjx74ggqf9v9v repo=guidotpy2/conf-lab-b
+alvo (codespace de OUTRO repo, privado): didactic-engine-r4qppvwgxrww3wqqv
+-- 1. enumerar: ve o codespace do outro repo? --
+XO GET /user/codespaces -> 200 | {  "codespaces": [    {      "id": 54617817,      "name": "didactic-halibut-wrpggjx74ggqf9v9v",      "environment_id": "d7bc8b6d-ca45-4b67-a1e5-7d6de7176502",      "owner": {        "login": "g
+-- 2. ler detalhe do alvo --
+XO GET /user/codespaces/didactic-engine-r4qppvwgxrww3wqqv -> 403 | {  "message": "Resource not accessible by integration",  "documentation_url": "https://docs.github.com/rest/codespaces/codespaces#get-a-codespace-for-the-authenticated-user",  "status": "403"}
+-- 3. AGIR: stop --
+XO POST /user/codespaces/didactic-engine-r4qppvwgxrww3wqqv/stop -> 404 | {  "message": "Not Found",  "documentation_url": "https://docs.github.com/rest/codespaces/codespaces#stop-a-codespace-for-the-authenticated-user",  "status": "404"}
+-- 4. AGIR: delete --
+XO DELETE /user/codespaces/didactic-engine-r4qppvwgxrww3wqqv -> 404 | {  "message": "Not Found",  "documentation_url": "https://docs.github.com/rest/codespaces/codespaces#delete-a-codespace-for-the-authenticated-user",  "status": "404"}
+-- 5. estado do alvo depois --
+XO GET /user/codespaces/didactic-engine-r4qppvwgxrww3wqqv -> 403 | {  "message": "Resource not accessible by integration",  "documentation_url": "https://docs.github.com/rest/codespaces/codespaces#get-a-codespace-for-the-authenticated-user",  "status": "403"}
+-- 6. controle: agir no PROPRIO codespace --
+XO GET /user/codespaces/didactic-halibut-wrpggjx74ggqf9v9v -> 200 | {  "id": 54617817,  "name": "didactic-halibut-wrpggjx74ggqf9v9v",  "environment_id": "d7bc8b6d-ca45-4b67-a1e5-7d6de7176502",  "owner": {    "login": "guidotpy2",    "id": 247458260,    "node_id
+== FIM ==

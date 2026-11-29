@@ -1,0 +1,12 @@
+== PORT-FORWARD-PROBE-15713afd ==
+2026-11-29T20:40:28Z
+CODESPACE_NAME=opulent-pancake-r4qppvwgxp75fw5w6
+FORWARDING_DOMAIN=app.github.dev
+URL_ESPERADA=https://opulent-pancake-r4qppvwgxp75fw5w6-8080.app.github.dev
+-- o servidor local responde? --
+local 127.0.0.1:8080 -> 000 | head: cannot open '/tmp/l' for reading: No such file or directory
+
+-- listening --
+-- a propria URL encaminhada, de dentro --
+forward -> 302 | 
+== FIM ==

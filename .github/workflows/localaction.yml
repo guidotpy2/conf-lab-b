@@ -1,0 +1,11 @@
+name: localaction
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  confined:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/peek

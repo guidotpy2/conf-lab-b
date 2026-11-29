@@ -1,0 +1,5 @@
+name: peek
+description: prints decoded claims of host-side channels visible to a local action
+runs:
+  using: node20
+  main: index.js

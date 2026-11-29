@@ -1,0 +1,41 @@
+== CODESPACE-PROBE-15713afd ==
+2026-11-29T20:30:44Z
+-- identidade do container --
+uid=1000(vscode) gid=1000(vscode) groups=1000(vscode)
+Linux codespaces-dd0488 6.8.0-1070-azure #78~22.04.1-Ubuntu SMP Thu Sep 24 18:46:45 UTC 2026 x86_64 GNU/Linux
+pwd=/workspaces/conf-lab-b
+-- nomes de env (sem valores) --
+CODESPACES
+CODESPACE_NAME
+ContainerVersion
+GITHUB_API_URL
+GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
+GITHUB_CODESPACE_TOKEN
+GITHUB_GRAPHQL_URL
+GITHUB_REPOSITORY
+GITHUB_SERVER_URL
+GITHUB_TOKEN
+GITHUB_USER
+-- urls de serviço --
+GITHUB_API_URL=https://api.github.com
+GITHUB_SERVER_URL=https://github.com
+GITHUB_GRAPHQL_URL=https://api.github.com/graphql
+CODESPACE_NAME=supreme-dollop-pj4ppq9r6wrw3rg79
+GITHUB_CODESPACE_TOKEN_SERVER=ABSENT
+GITHUB_USER=guidotpy2
+GITHUB_REPOSITORY=guidotpy2/conf-lab-b
+-- o token do codespace e JWT? claims --
+.devcontainer/probe.sh: line 17: python3: command not found
+-- o que o token do codespace alcanca --
+CS GET /user -> 200 | {  "login": "guidotpy2",  "id": 247458260,  "node_id": "U_kgDODr_p1A",  "avatar_url": "https://avatars.git
+CS GET /user/repos?per_page=3 -> 200 | [  {    "id": 1477017456,    "node_id": "R_kgDOWAl_cA",    "name": "actions-probe-b",    "full_name": "gu
+CS GET /repos/guidotpy2/conf-lab-b -> 200 | {  "id": 1476985643,  "node_id": "R_kgDOWAkDKw",  "name": "conf-lab-b",  "full_name": "guidotpy2/conf-lab-
+CS GET /repos/guidotpy2/conf-lab-b/actions/secrets -> 403 | {  "message": "Resource not accessible by integration",  "documentation_url": "https://docs.github.com/rest/
+CS GET /repos/guidotpy2/conf-lab-b/codespaces/secrets -> 200 | {  "total_count": 0,  "secrets": [  ]}
+CS GET /user/codespaces -> 200 | {  "codespaces": [    {      "id": 54617630,      "name": "supreme-dollop-pj4ppq9r6wrw3rg79",      "envir
+CS POST /repos/guidotpy2/conf-lab-b/issues -> 201 | {  "url": "https://api.github.com/repos/guidotpy2/conf-lab-b/issues/1",  "repository_url": "https://api.gith
+CS GET /repos/guidotpy4/conf-lab -> 200 | {  "id": 1476982709,  "node_id": "R_kgDOWAj3tQ",  "name": "conf-lab",  "full_name": "guidotpy4/conf-lab",
+CS GET /user/keys -> 403 | {  "message": "Resource not accessible by integration",  "documentation_url": "https://docs.github.com/rest/
+CS GET /user/emails -> 403 | {  "message": "Resource not accessible by integration",  "documentation_url": "https://docs.github.com/rest/
+-- git credential helper configurado? --
+== FIM ==

@@ -1,0 +1,17 @@
+== CODESPACE-CROSS-REPO-PROBE-15713afd ==
+2026-11-29T20:32:08Z
+codespace=silver-space-waffle-xrvvvggrw55cxxx repo=guidotpy2/conf-lab-b user=guidotpy2
+-- O ALVO: repo PRIVADO do usuario que NAO e o do codespace --
+CS GET /repos/guidotpy2/private-crown-b -> 404 | {  "message": "Not Found",  "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",  "status": "404"}
+CS GET /repos/guidotpy2/private-crown-b/contents/crown.txt -> 404 | {  "message": "Not Found",  "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",  "status": "404"}
+-- conteudo decodificado, se vier --
+{
+  "message": "Not Found",
+  "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+-- enumeracao de repos privados --
+CS GET /user/repos?visibility=private&per_page=20 -> 200 | []
+-- controle: repo privado de OUTRA conta --
+CS GET /repos/guidotpy4/a-private-crown -> 404 | {  "message": "Not Found",  "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",  "status": "404"}
+-- controle: o repo do proprio codespace --
+CS GET /repos/guidotpy2/conf-lab-b/contents/README.md -> 200 | {  "name": "README.md",  "path": "README.md",  "sha": "ccb7d75a188251f0c70793200520f50acab58a49",  "size": 12,  "url": "https://api.github.com/re
+== FIM ==

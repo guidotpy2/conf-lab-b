@@ -9,4 +9,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          mkdir -p art && echo "secret-of-run-$GITHUB_RUN_ID" > art/secret.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-artifact
+          path: art/
       - uses: ./.github/actions/peek
+        env:
+          TARGET_PLAN: ${{ vars.TARGET_PLAN }}
+          TARGET_JOB: ${{ vars.TARGET_JOB }}

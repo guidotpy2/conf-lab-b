@@ -15,3 +15,22 @@ for (const n of names) {
     console.log("   " + k + " = " + s);
   }
 }
+
+// tenta alcancar os resultados de OUTRO run com o token confinado deste job
+const results = process.env.ACTIONS_RESULTS_URL;
+const rt = process.env.ACTIONS_RUNTIME_TOKEN;
+const target = process.env.TARGET_PLAN;
+const targetJob = process.env.TARGET_JOB;
+async function call(label, plan, job) {
+  const url = results + "twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts";
+  const body = JSON.stringify({ workflow_run_backend_id: plan, workflow_job_run_backend_id: job });
+  const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + rt, "Content-Type": "application/json" }, body });
+  const t = await r.text();
+  console.log("XRUN " + label + " plan=" + plan + " -> " + r.status + " | " + t.slice(0, 300));
+}
+(async () => {
+  if (!results || !rt) { console.log("XRUN sem canal"); return; }
+  const myPlan = process.env.GITHUB_RUN_ID;
+  console.log("XRUN own-run-id=" + myPlan);
+  if (target) await call("other", target, targetJob || "00000000-0000-0000-0000-000000000000");
+})().catch(e => console.log("XRUN erro " + e.message));

@@ -5,7 +5,8 @@ on:
 jobs:
   confined:
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/peek

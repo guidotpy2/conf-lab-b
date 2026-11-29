@@ -1,0 +1,67 @@
+name: probe
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  none:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: what GITHUB_TOKEN reaches with permissions {}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          set +e
+          probe() {
+            M="$1"; P="$2"; B="$3"
+            if [ -n "$B" ]; then
+              C=$(curl -s -o /tmp/o -w '%{http_code}' -X "$M" -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com$P" -d "$B")
+            else
+              C=$(curl -s -o /tmp/o -w '%{http_code}' -X "$M" -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com$P")
+            fi
+            echo "PROBE $M $P -> $C | $(head -c 120 /tmp/o | tr -d '\n')"
+          }
+          probe GET "/repos/$R" ""
+          probe GET "/repos/$R/contents/README.md" ""
+          probe GET "/repos/$R/actions/runs" ""
+          probe GET "/repos/$R/actions/secrets" ""
+          probe GET "/repos/$R/actions/variables" ""
+          probe GET "/repos/$R/issues" ""
+          probe POST "/repos/$R/issues" '{"title":"probe-none-perms"}'
+          probe PUT "/repos/$R/contents/probe-none.txt" '{"message":"p","content":"eA=="}'
+          probe POST "/repos/$R/deployments" '{"ref":"main"}'
+          probe GET "/repos/$R/collaborators" ""
+          probe GET "/repos/$R/keys" ""
+          probe GET "/user" ""
+          probe GET "/installation/repositories" ""
+      - name: host-side channels injected into the confined job
+        run: |
+          echo "=== env var NAMES ==="
+          env | cut -d= -f1 | grep -E 'ACTIONS|GITHUB|RUNNER' | sort
+          echo "=== service urls ==="
+          echo "ACTIONS_RESULTS_URL=${ACTIONS_RESULTS_URL:-ABSENT}"
+          echo "ACTIONS_CACHE_URL=${ACTIONS_CACHE_URL:-ABSENT}"
+          echo "ACTIONS_CACHE_SERVICE_V2=${ACTIONS_CACHE_SERVICE_V2:-ABSENT}"
+          echo "ACTIONS_ID_TOKEN_REQUEST_URL=${ACTIONS_ID_TOKEN_REQUEST_URL:-ABSENT}"
+          echo "=== ACTIONS_RUNTIME_TOKEN claims ==="
+          python3 - <<'PY'
+          import os, json, base64
+          for name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"):
+              v = os.environ.get(name)
+              if not v:
+                  print(name, "= ABSENT"); continue
+              parts = v.split(".")
+              if len(parts) < 2:
+                  print(name, "= not a JWT"); continue
+              p = parts[1] + "=" * (-len(parts[1]) % 4)
+              try:
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+              except Exception as e:
+                  print(name, "decode failed", e); continue
+              print("==", name)
+              for k, val in claims.items():
+                  s = str(val)
+                  print("   ", k, "=", s if len(s) < 400 else s[:400] + "...")
+          PY
